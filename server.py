@@ -357,13 +357,25 @@ async def find_pc_part_prices(
 
 
 @mcp.tool()
-async def get_shopping_links(query: str) -> str:
-    """Return direct Finnish shopping search links for manual checking."""
+async def get_shopping_links(query: str, ean: str | None = None) -> str:
+    """Return search links. Optionally add a Finnish lookup for a known EAN-13.
+
+    Pass the barcode as a string, including leading zeros. No sites are contacted.
+    """
     links = {
         "hinta": f"{HINTA_BASE_URL}/haku?{urlencode({'q': query})}",
         "tori": f"{TORI_BASE_URL}/recommerce/forsale/search?{urlencode({'q': query})}",
         "huuto": _huuto_search_link(query)["url"],
     }
+    if ean is not None:
+        code = ean.strip()
+        if not re.fullmatch(r"[0-9]{13}", code):
+            raise ValueError("EAN-13 must contain exactly 13 digits.")
+        # Include the check digit with weight 1. A valid sum is a multiple of ten.
+        total = sum(int(digit) * (3 if i % 2 else 1) for i, digit in enumerate(code))
+        if total % 10 or code == "0000000000000":
+            raise ValueError("Invalid EAN-13. Check the barcode on the package.")
+        links["priceinfo"] = f"https://priceinfo.fi/search?{urlencode({'q': code})}"
     return _json({"query": query, "links": links, "note": "Use these links for manual verification."})
 
 
