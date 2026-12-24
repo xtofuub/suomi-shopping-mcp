@@ -112,6 +112,19 @@ Huuto.net commonly blocks simple non-browser HTTP scraping, so this project inte
 
 Returns direct Hinta.fi, Tori.fi, and Huuto.net search links for a query.
 
+If two offers have similar titles, pass the barcode from the box as the optional
+`ean` argument to get a separate [PriceInfo.fi](https://priceinfo.fi/) catalog link.
+For example, to check a TV variant:
+
+```json
+{"query": "TCL 65C8L", "ean": "5901292529901"}
+```
+
+Keep all 13 digits, including any leading zero. The tool checks the length and
+check digit locally. Only the barcode goes into this additional link. No request
+is made until you open it. Compare the model number on the resulting page
+with the label. A catalog match does not establish stock or a current price.
+
 ### Compatibility Tools
 
 These tool names remain available from the earlier Hinta/PC-part version:
